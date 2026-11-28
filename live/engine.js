@@ -183,7 +183,8 @@
     motionHigh: 2.5,       // ... or longer than this multiple of it
     stillWords: ['LOVE'],  // only these can be given by a hand held still; any other held shape (a fist = A, S, M, N, O ...) is never turned into a word
     spellWordConf: 0.9,    // while spelling (after NAME / WANT / WHERE or a letter) a word needs this confidence: finger changes between letters look like weak word signs
-    pause: 1.6             // nothing new for this long -> sentence is complete
+    pause: 3.0,            // nothing new for this long -> sentence is complete (time to change hands and carry on)
+    moreAfter: ['HOW', 'MY', 'YOU', 'GOOD'],   // after these an unfinished sentence is likely (GOOD HOW YOU): wait longer
   };
   function Engine(models, cfg) {
     this.sm = models.static ? prepModel(models.static) : null;
@@ -250,9 +251,11 @@
     var busy = (st.hold > 0 && st.letter) || moving ? t : -1e9;      // do not end the sentence while a letter is being held or a sign is being made
     var lastTok = this.tokens[this.tokens.length - 1], expect = this.pending && cfg.mode !== 'words' && cfg.spellAfter.indexOf(lastTok) >= 0;
     st.expectSpell = expect;            // after NAME / WANT / WHERE a spelled word is expected: wait longer before ending the sentence
-    var pz = expect ? cfg.pause * 3 : cfg.pause;
+    var more = this.pending && cfg.moreAfter.indexOf(lastTok) >= 0;
+    var pz = expect ? cfg.pause * 2 : (more ? cfg.pause * 2.2 : cfg.pause);
     var quiet2 = t - Math.max(this.lastEmit, this.segEnd, busy), gone = t - this.lastHandT;
     // sentence ends: pause seconds after the last sign once the hands are down, or twice that if the hand stays up in view
+    st.endIn = this.pending && this.state === 'idle' ? Math.max(0, pz - quiet2) : 0;      // seconds until the sentence is closed (shown on the page)
     if (this.pending && this.state === 'idle' && ((quiet2 >= pz && gone >= 0.5) || quiet2 >= 2 * pz)) {
       ev.push({ type: 'sentence', tokens: this.tokens.slice() });
       this.tokens = []; this.pending = false;

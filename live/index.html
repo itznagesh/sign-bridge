@@ -62,7 +62,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;font-weight:700;ma
   <div class="hint" id="fixCount" style="margin-top:6px">Saved corrections: 0</div>
   <div class="row"><button class="btn" id="fixExp">Download my corrections (.zip)</button><button class="btn" id="fixClr">Delete saved</button></div><div class="hint" id="fixNote"></div></div>
  <div class="card"><details><summary>Tuning (change only if recognition feels off)</summary>
-  <div class="hint">Pause that ends a sentence (hands down; doubled if your hand stays up): <b id="vP">1.6</b> s</div><input type="range" id="rP" min="0.8" max="3" step="0.1" value="1.6">
+  <div class="hint">Pause that ends a sentence (hands down; doubled if your hand stays up): <b id="vP">3</b> s</div><input type="range" id="rP" min="0.8" max="6" step="0.1" value="3">
   <div class="hint">Time to hold a letter still: <b id="vH">0.6</b> s</div><input type="range" id="rH" min="0.3" max="1.2" step="0.05" value="0.6">
   <div class="hint">Letter confidence needed: <b id="vL">65</b> %</div><input type="range" id="rL" min="40" max="95" step="5" value="65">
   <div class="hint">Unknown-sign strictness (lower = rejects more): <b id="vU">1.1</b></div><input type="range" id="rU" min="0.6" max="2" step="0.1" value="1.1">
@@ -159,7 +159,7 @@ function onFrame(raw){
   const sl=assign(raw.hands);SBC.frame(raw,sl);const ev=engine.push(sl,raw.pose,raw.t);handle(ev);
   const st=engine.status;$('#holdBox').hidden=false;
   $('#holdTxt').innerHTML=st.letter&&st.hold>0?('Holding: <b>'+st.letter+'</b> '+Math.round(st.conf*100)+'%<div class="bar"><i style="width:'+Math.round(st.hold*100)+'%"></i></div>'):(engine.status.unknown?'Unknown hand shape (not a taught letter)':(raw.hands.length?'Hand seen':'No hand'));
-  $('#holdState').textContent=engine.state==='motion'?'movement…':(!raw.pose?'shoulders not seen':(st.expectSpell?'spell the word now…':''));
+  $('#holdState').textContent=engine.state==='motion'?'movement…':(!raw.pose?'shoulders not seen':(st.expectSpell?'spell the word now…':(st.endIn>0&&engine.tokens.length?'sentence ends in '+Math.ceil(st.endIn)+' s: keep signing to add more':'')));
   draw(raw);
 }
 const ov=$('#ov'),ctx=ov.getContext('2d');
